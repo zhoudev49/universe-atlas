@@ -1,4 +1,4 @@
-# 银河系漫游 · Universe
+# 银河系漫游 · Universe Atlas
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%5E20.19%20%7C%7C%20%3E%3D22.12-brightgreen.svg)](package.json)
