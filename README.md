@@ -9,6 +9,28 @@
 
 技术栈：**Vite 7 + TypeScript（strict）+ Three.js 0.180 + astronomy-engine**。项目包含 59 个由 Blender 5.3 建模并导出的 GLB 三维模型（40 个代表天体 + 8 个银河结构/全景 + 11 个太阳系天体）、2K/4K 行星贴图与 40 张带完整署名的真实参考影像，以及覆盖每个区块/天体/恒星的结构化中文知识卡。
 
+## 界面预览
+
+| 银河系全景（一级页面） | 本地臂详情（三维体积结构 + 代表天体） |
+| --- | --- |
+| ![银河系全景](docs/screenshots/01-galaxy-overview.webp) | ![本地臂详情](docs/screenshots/02-local-arm-detail.webp) |
+| 太阳系总览（真实星历位置） | 地球近景（三维地形 + 独立云壳 + 夜面灯光） |
+| ![太阳系总览](docs/screenshots/03-solar-overview.webp) | ![地球近景](docs/screenshots/04-earth-closeup.webp) |
+| 土星近景（三维环带 + 双向环影） | 银河系全景、区块详情与太阳系均支持自由旋转与缩放 |
+| ![土星近景](docs/screenshots/05-saturn-closeup.webp) | 在太阳系中可切换观赏/真实比例、轨道线与标签，并查看实时观测与知识卡 |
+
+## English Overview
+
+**Universe Atlas** is an interactive 3D universe visualization that runs entirely in the browser — no backend, no accounts, no tracking scripts. Every model, texture and data file is self-hosted, so the app also works offline.
+
+- **Milky Way panorama**: a shader-baked galaxy map with five logarithmic spiral arms, bar and bulge, layered with a thin volumetric nebula and 96,305 real HYG catalog stars.
+- **Region detail & notable objects**: seven Blender-modeled volumetric structures (five spiral arms, disk and bulge) and 40 interactive Blender 3D objects — stars, binary/triple systems, star clusters, nebulae and a Schwarzschild geodesic ray-traced Sagittarius A* — each with a credited reference image and a structured knowledge card.
+- **Solar System**: 11 Blender-modeled GLB bodies (Sun, eight planets, Pluto and the Moon, plus an Earth cloud shell and Saturn ring mesh) driven by real ephemerides (JPL Horizons / astronomy-engine), featuring 2K/4K textures, axial tilts and rotation, night-side city lights, atmospheres and analytic ring shadows.
+
+Built with **Three.js, WebGL2, GLSL shaders, TypeScript, Vite, astronomy-engine and Blender 5.3**.
+
+`Keywords: Three.js · WebGL2 · TypeScript · Vite · GLSL · Blender · solar system · galaxy · astronomy · ephemeris · 3D visualization · interactive · education · open source`
+
 ## 亮点
 
 - **三级空间尺度**：银河系全景（1 单位 = 1 光年）→ 区块详情与代表天体（10 光年级近景）→ 太阳系（1 单位 = 0.01 AU），每级都有独立的相机、交互与视觉语言。
@@ -125,6 +147,7 @@ npm run preview    # 本地预览生产构建
 ## 项目架构与目录
 
 ```
+docs/screenshots/  # README 展示截图（5 张压缩 WebP）
 public/
   data/        # ephemeris-snapshot.json（星历快照）、stars.bin（HYG 星表二进制）
   models/      # Blender 导出的 GLB 三维模型

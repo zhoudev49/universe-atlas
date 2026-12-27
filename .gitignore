@@ -12,7 +12,8 @@ bohrium/
 # local-only dev tools / docs / modeling sources (not shipped in the repo)
 blender/
 scripts/
-docs/
+docs/*
+!docs/screenshots/
 public/models/*/manifest.json
 
 # python
