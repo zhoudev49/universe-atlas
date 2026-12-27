@@ -1,0 +1,42 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-ssr/
+
+# local artifacts: research downloads, screenshots, perf/verify reports, backups
+artifacts/
+bohrium/
+
+# local-only dev tools / docs / modeling sources (not shipped in the repo)
+blender/
+scripts/
+docs/
+public/models/*/manifest.json
+
+# python
+__pycache__/
+*.py[cod]
+
+# blender auto-backups
+*.blend1
+
+# logs & local env
+*.log
+npm-debug.log*
+.env
+.env.*
+*.local
+
+# test / coverage output
+coverage/
+test-results/
+playwright-report/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#03050b" />
+  <meta name="description" content="银河系漫游：从银河全景到真实恒星邻域，再到星历驱动的太阳系。" />
+  <title>银河系漫游 · Universe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070d1c'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%237cc4ff'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='5' fill='none' stroke='%237cc4ff' stroke-opacity='.7' stroke-width='1.6' transform='rotate(-28 16 16)'/%3E%3Ccircle cx='25' cy='10' r='1.8' fill='%23ffd58a'/%3E%3C/svg%3E" />
+  <style>
+    /* 关键内联样式：首屏未加载样式表/JS 时即为深空加载页，避免白屏 */
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #03050b; }
+    #app { position: fixed; inset: 0; }
+    #loading {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      background: radial-gradient(1200px 700px at 50% 42%, #0a1328 0%, #03050b 68%);
+      transition: opacity .65s ease, visibility .65s;
+      color: #8596b8; font: 13px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    #loading.done { opacity: 0; pointer-events: none; visibility: hidden; }
+    #loading .spinner {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid rgba(124, 196, 255, .16); border-top-color: #7cc4ff;
+      animation: spin 1.1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="labels" aria-hidden="true"></div>
+    <div class="scrim scrim-top" aria-hidden="true"></div>
+    <div class="scrim scrim-bottom" aria-hidden="true"></div>
+
+    <header id="topbar">
+      <div id="brand">
+        <div class="brand-mark" data-icon="orbit" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1>银河系漫游</h1>
+          <span class="brand-sub">UNIVERSE ATLAS</span>
+        </div>
+        <span id="data-source" class="pill"><span class="status-dot"></span><span id="data-source-text">数据加载中…</span></span>
+      </div>
+      <div id="search-box">
+        <span class="search-icon" data-icon="search" aria-hidden="true"></span>
+        <input id="search-input" type="text" placeholder="搜索天体，如 土星 / 沃尔夫 / 鹰星云" autocomplete="off" spellcheck="false" aria-label="搜索天体" role="combobox" aria-expanded="false" aria-controls="search-results" />
+        <button id="search-clear" class="search-clear hidden" type="button" title="清空" aria-label="清空搜索" data-icon="x"></button>
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <ul id="search-results" class="hidden" role="listbox" aria-label="搜索结果"></ul>
+      </div>
+    </header>
+
+    <aside id="info" class="hidden" aria-label="天体信息">
+      <div class="info-head">
+        <span class="info-kicker"><span class="kicker-line"></span><span id="info-kind">天体档案</span></span>
+        <button id="info-close" class="icon-btn" type="button" title="关闭" aria-label="关闭信息卡" data-icon="x"></button>
+      </div>
+      <h2 id="info-name">—</h2>
+      <div id="info-en">—</div>
+      <div id="info-hook" class="info-hook hidden"></div>
+      <p id="info-desc"></p>
+      <div id="info-photo-block" class="info-section hidden">
+        <h3>真实参考影像</h3>
+        <figure class="notable-photo">
+          <img id="info-photo-img" alt="" />
+          <figcaption id="info-photo-caption"></figcaption>
+        </figure>
+      </div>
+      <div id="info-explore" class="info-explore"></div>
+      <div id="info-sections" class="info-sections"></div>
+      <div id="info-live-block" class="info-section">
+        <h3><span class="live-dot"></span>实时数据</h3>
+        <div id="info-live" class="grid"></div>
+      </div>
+      <div class="info-section">
+        <h3 id="info-phys-title">物理参数</h3>
+        <div id="info-phys" class="grid"></div>
+      </div>
+      <div id="info-notable-block" class="info-section hidden">
+        <h3>代表天体</h3>
+        <div id="info-notable"></div>
+      </div>
+      <div id="info-terms-block" class="info-section hidden">
+        <h3>术语小卡</h3>
+        <div id="info-terms" class="info-terms"></div>
+      </div>
+      <div id="info-sources" class="info-sources hidden"></div>
+      <div id="info-actions">
+        <button id="btn-region-overview" class="btn btn-ghost hidden" type="button"><span data-icon="arrowLeft"></span>返回区域说明</button>
+        <button id="btn-unfollow" class="btn btn-ghost hidden" type="button"><span data-icon="focus2"></span>取消跟随</button>
+      </div>
+    </aside>
+
+    <aside id="tour-panel" class="panel hidden" aria-label="太阳系知识导览">
+      <div class="info-head">
+        <span class="info-kicker"><span class="kicker-line"></span><span id="tour-counter">导览 1 / 6</span></span>
+        <button id="tour-close" class="icon-btn" type="button" title="退出导览" aria-label="退出知识导览" data-icon="x"></button>
+      </div>
+      <div id="tour-dots" class="tour-dots" aria-label="导览进度"></div>
+      <div id="tour-kicker" class="tour-kicker"></div>
+      <h2 id="tour-title">—</h2>
+      <p id="tour-body" class="tour-body"></p>
+      <div class="tour-insight"><b>观察提示</b><p id="tour-insight"></p></div>
+      <div class="tour-actions">
+        <button id="tour-prev" class="btn btn-ghost" type="button">上一站</button>
+        <button id="tour-next" class="btn btn-primary" type="button">下一站</button>
+      </div>
+      <div id="tour-source" class="tour-source"></div>
+    </aside>
+
+    <nav id="scene-actions" aria-label="场景导航">
+      <button id="btn-traces" class="chip active" type="button" title="显示或隐藏旋臂标注"><span data-icon="sparkles"></span><span>旋臂标注</span></button>
+      <button id="btn-enter-solar" class="chip chip-primary hidden" type="button"><span data-icon="rocket"></span><span>进入太阳系</span></button>
+      <button id="btn-tour" class="chip hidden" type="button" title="开始太阳系知识导览"><span data-icon="route"></span><span id="btn-tour-label">知识导览</span></button>
+      <button id="btn-back-galaxy" class="chip hidden" type="button"><span data-icon="arrowLeft"></span><span>返回银河系</span></button>
+    </nav>
+
+    <div id="region-tip" role="tooltip"><b></b><span></span></div>
+
+    <aside id="scale-guide" class="panel" aria-label="尺度与模型说明">
+      <div class="sg-head"><span class="sg-icon" data-icon="compass"></span><span id="sg-title">银河系全景</span></div>
+      <div id="sg-scale" class="sg-scale"></div>
+      <p id="sg-model" class="sg-model"></p>
+      <p id="sg-ref" class="sg-ref"></p>
+    </aside>
+
+    <footer id="timebar" aria-label="时间与显示控制">
+      <div class="tb-group tb-transport">
+        <button id="btn-pause" class="icon-btn icon-btn-strong" type="button" title="暂停或继续时间" aria-label="暂停或继续时间"></button>
+        <button id="btn-reverse" class="icon-btn" type="button" title="时间倒流" aria-label="时间倒流" data-icon="historyToggle"></button>
+        <div id="speed-track">
+          <input id="speed-slider" type="range" min="0" max="5" step="1" value="0" aria-label="时间流速" />
+          <span id="speed-label">实时</span>
+        </div>
+      </div>
+      <div class="tb-group tb-clock">
+        <button id="sim-clock" class="clock-btn" type="button" title="点击跳转到任意时刻"><span class="clock-icon" data-icon="clock"></span><span id="sim-clock-text">—</span></button>
+        <button id="btn-now" class="btn btn-quiet" type="button" title="回到现在">现在</button>
+      </div>
+      <div class="tb-group tb-view">
+        <button id="btn-scale" class="btn" type="button" title="切换行星尺寸比例"><span data-icon="scale"></span><span id="btn-scale-label">观赏比例</span></button>
+        <label class="toggle" title="显示或隐藏行星轨道"><input id="chk-orbits" type="checkbox" checked /><span class="toggle-switch"></span><span>轨道线</span></label>
+        <label class="toggle" title="显示或隐藏天体标签"><input id="chk-labels" type="checkbox" checked /><span class="toggle-switch"></span><span>标签</span></label>
+      </div>
+
+      <div id="time-panel" class="hidden" role="dialog" aria-label="时间跳转">
+        <div class="tp-head">
+          <span class="tp-title"><span data-icon="calendarTime"></span>时间跳转</span>
+          <button id="tp-close" class="icon-btn" type="button" title="关闭" aria-label="关闭时间跳转" data-icon="x"></button>
+        </div>
+        <div class="tp-picker">
+          <div class="tp-cal-head">
+            <button id="tp-cal-prev" class="tp-cal-nav" type="button" title="上一个月">‹</button>
+            <span id="tp-cal-label" class="tp-cal-label">—</span>
+            <button id="tp-cal-next" class="tp-cal-nav" type="button" title="下一个月">›</button>
+          </div>
+          <div class="tp-cal-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div id="tp-cal-grid" class="tp-cal-grid" role="grid" aria-label="选择日期"></div>
+          <div class="tp-time">
+            <label class="tp-time-field"><span>时</span><input id="tp-hour" type="text" inputmode="numeric" maxlength="2" autocomplete="off" /></label>
+            <em class="tp-time-sep">:</em>
+            <label class="tp-time-field"><span>分</span><input id="tp-minute" type="text" inputmode="numeric" maxlength="2" autocomplete="off" /></label>
+          </div>
+        </div>
+        <p class="tp-hint">选择日期与时间后点击跳转，时间会停在目标时刻</p>
+        <div class="tp-presets">
+          <button type="button" data-p="now">现在</button>
+          <button type="button" data-p="-1y">−1 年</button>
+          <button type="button" data-p="-1m">−1 月</button>
+          <button type="button" data-p="1m">+1 月</button>
+          <button type="button" data-p="1y">+1 年</button>
+        </div>
+        <div class="tp-actions">
+          <button id="tp-apply" class="btn btn-primary" type="button">跳转</button>
+        </div>
+      </div>
+    </footer>
+
+    <div id="hint" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="loading">
+      <div class="loader-orbit" aria-hidden="true"><span class="loader-core"></span><span class="loader-dot"></span></div>
+      <div class="loader-title">银河系漫游</div>
+      <div class="loader-bar" aria-hidden="true"><i></i></div>
+      <div id="loading-text">正在初始化…</div>
+    </div>
+    <div id="fade" aria-hidden="true"></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
